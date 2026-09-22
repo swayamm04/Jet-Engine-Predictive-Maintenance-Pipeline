@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous Fleet Health Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-glow: 0 0 20px rgba(6, 182, 212, 0.4);
+            --danger-glow: 0 0 20px rgba(239, 68, 68, 0.4);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --cyan: #06b6d4;
+            --red: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            width: 90%;
+            max-width: 1200px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            flex: 1;
+            text-align: center;
+            backdrop-filter: blur(16px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--accent-glow);
+        }
+
+        .stat-card.danger:hover {
+            box-shadow: var(--danger-glow);
+        }
+
+        .stat-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 1rem 0;
+        }
+
+        .stat-value.cyan { color: var(--cyan); }
+        .stat-value.red { color: var(--red); }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        main {
+            width: 90%;
+            max-width: 1200px;
+            margin-top: 3rem;
+            padding-bottom: 5rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .ticket-card {
+            background: var(--glass-bg);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-left: 4px solid var(--red);
+            border-radius: 12px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Pulsing indicator for live updates */
+        .live-indicator {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 10px;
+            height: 10px;
+            background-color: var(--red);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--red);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .ticket-header {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .ticket-meta {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .rul-box {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .ticket-action {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+            background: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            border: 1px dashed var(--glass-border);
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <header style="display: flex; justify-content: center; align-items: center; position: relative;">
+        <div>
+            <h1>Autonomous Fleet Health</h1>
+            <div style="color: var(--text-secondary); margin-top: 0.5rem; font-weight: 300;">Real-Time Predictive Maintenance Dashboard</div>
+        </div>
+        <button onclick="clearTickets()" style="position: absolute; right: 2rem; background: rgba(239, 68, 68, 0.1); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: bold; cursor: pointer; transition: all 0.2s;">
+            Clear All Tickets (Reset Demo)
+        </button>
+    </header>
+
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-label">System Status</div>
+            <div class="stat-value cyan">ONLINE</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">PySpark Agent Active</div>
+        </div>
+        <div class="stat-card danger">
+            <div class="stat-label">Total Critical Work Orders</div>
+            <div class="stat-value red" id="total-tickets">0</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">Auto-generated pending tickets</div>
+        </div>
+    </div>
+
+    <main>
+        <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+            <!-- Danger List Sidebar -->
+            <div style="flex: 1; min-width: 250px; max-width: 300px;">
+                <h2 style="color: var(--red); display: flex; align-items: center; gap: 10px;">
+                    <div class="live-indicator" style="position: static;"></div> Danger List
+                </h2>
+                <div id="danger-list" style="background: var(--glass-bg); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1rem; max-height: 80vh; overflow-y: auto;">
+                    <div class="empty-state" style="padding: 1rem;">No engines in danger.</div>
+                </div>
+            </div>
+            
+            <!-- Main Grid -->
+            <div style="flex: 3; min-width: 350px;">
+                <h2>Latest Work Orders (LIFO)</h2>
+                <div class="ticket-grid" id="ticket-grid">
+                    <div class="empty-state">Waiting for PySpark agent to generate work orders...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Fetch tickets from the FastAPI backend
+        async function fetchTickets() {
+            try {
+                const response = await fetch('/api/tickets');
+                const data = await response.json();
+                
+                document.getElementById('total-tickets').innerText = data.total_count;
+                
+                const grid = document.getElementById('ticket-grid');
+                const dangerList = document.getElementById('danger-list');
+                
+                if (data.total_count === 0) {
+                    grid.innerHTML = '<div class="empty-state">No critical failures detected. All systems nominal.</div>';
+                    dangerList.innerHTML = '<div class="empty-state" style="padding: 1rem;">No engines in danger.</div>';
+                    return;
+                }
+
+                grid.innerHTML = ''; // Clear grid
+                dangerList.innerHTML = ''; // Clear danger list
+
+                // 1. Populate Danger List (Unique engines currently under danger)
+                const uniqueEngines = [...new Set(data.tickets.map(t => t.unit_id))];
+                
+                // Map to their latest RUL and sort by RUL ascending (most critical first)
+                const dangerEngines = uniqueEngines.map(unit => {
+                    return data.tickets.find(t => t.unit_id === unit);
+                }).sort((a, b) => a.predicted_remaining_useful_life - b.predicted_remaining_useful_life);
+
+                dangerEngines.forEach(ticket => {
+                    dangerList.innerHTML += `
+                        <div style="padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+                            <strong>Unit ${ticket.unit_id}</strong>
+                            <span style="color: var(--red); font-weight: bold; background: rgba(239,68,68,0.1); padding: 0.2rem 0.5rem; border-radius: 4px;">RUL: ${ticket.predicted_remaining_useful_life.toFixed(1)}</span>
+                        </div>
+                    `;
+                });
+
+                // 2. Populate Main LIFO Grid
+                data.tickets.forEach((ticket, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'ticket-card';
+                    // Stagger the animation slightly for each card
+                    card.style.animationDelay = `${index * 0.1}s`;
+                    
+                    card.innerHTML = `
+                        <div class="live-indicator"></div>
+                        <div class="ticket-header">Engine Unit ${ticket.unit_id}</div>
+                        <div class="ticket-meta">Ticket ID: ${ticket.ticket_id}</div>
+                        <div class="rul-box">RUL: ${ticket.predicted_remaining_useful_life.toFixed(1)} cycles</div>
+                        <div class="ticket-action">
+                            <strong>Action:</strong> ${ticket.action_required}<br>
+                            <span style="color: #64748b; font-size: 0.8rem; margin-top: 0.5rem; display: block;">Failure detected at cycle ${ticket.failure_detected_at_cycle}</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error("Error fetching tickets:", error);
+            }
+        }
+
+        // Fetch immediately, then poll every 2 seconds for live updates
+        fetchTickets();
+        setInterval(fetchTickets, 2000);
+
+        // Function to clear tickets and reset the demo
+        async function clearTickets() {
+            if(confirm("Are you sure you want to delete all tickets and reset the dashboard to 0?")) {
+                try {
+                    await fetch('/api/clear', { method: 'DELETE' });
+                    // Instantly refresh the UI
+                    fetchTickets();
+                } catch(error) {
+                    console.error("Error clearing tickets:", error);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

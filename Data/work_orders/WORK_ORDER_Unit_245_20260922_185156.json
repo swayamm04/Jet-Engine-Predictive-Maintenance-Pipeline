@@ -1,0 +1,10 @@
+{
+    "ticket_id": "WO-U245-20260922_185156",
+    "priority": "CRITICAL",
+    "unit_id": 245,
+    "failure_detected_at_cycle": 27,
+    "predicted_remaining_useful_life": 57.72,
+    "action_required": "Schedule immediate inspection and replace degraded components.",
+    "status": "OPEN",
+    "generated_by": "Autonomous Agent"
+}
