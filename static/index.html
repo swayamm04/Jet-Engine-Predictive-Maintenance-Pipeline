@@ -4,332 +4,1050 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Autonomous Fleet Health Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            --glass-bg: rgba(255, 255, 255, 0.03);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --accent-glow: 0 0 20px rgba(6, 182, 212, 0.4);
-            --danger-glow: 0 0 20px rgba(239, 68, 68, 0.4);
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --cyan: #06b6d4;
-            --red: #ef4444;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --blue: #2563eb;
+            --blue-hover: #1d4ed8;
+            --blue-soft: #eff6ff;
+            --blue-border: #bfdbfe;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --green-border: #a7f3d0;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --red-border: #fecaca;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --amber-border: #fde68a;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
         }
+
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
             padding: 0;
-            font-family: 'Inter', sans-serif;
-            background: var(--bg-gradient);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-page);
             color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            line-height: 1.5;
         }
 
         header {
-            width: 100%;
-            padding: 2rem 0;
-            text-align: center;
-            border-bottom: 1px solid var(--glass-border);
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(12px);
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
             position: sticky;
             top: 0;
-            z-index: 10;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 30;
+        }
+
+        .header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
         }
 
         h1 {
             margin: 0;
-            font-size: 2.5rem;
-            font-weight: 800;
-            letter-spacing: -1px;
-            background: linear-gradient(to right, #38bdf8, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
         }
 
-        .stats-container {
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            margin-top: 0.15rem;
+        }
+
+        .header-actions {
             display: flex;
-            gap: 2rem;
-            margin-top: 2rem;
-            width: 90%;
-            max-width: 1200px;
+            align-items: center;
+            gap: 0.6rem;
         }
 
-        .stat-card {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 2rem;
-            flex: 1;
-            text-align: center;
-            backdrop-filter: blur(16px);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: var(--accent-glow);
-        }
-
-        .stat-card.danger:hover {
-            box-shadow: var(--danger-glow);
-        }
-
-        .stat-value {
-            font-size: 3.5rem;
-            font-weight: 800;
-            margin: 1rem 0;
-        }
-
-        .stat-value.cyan { color: var(--cyan); }
-        .stat-value.red { color: var(--red); }
-
-        .stat-label {
-            color: var(--text-secondary);
-            font-size: 1rem;
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            color: var(--green);
+            background: var(--green-soft);
+            border: 1px solid var(--green-border);
         }
 
-        main {
-            width: 90%;
-            max-width: 1200px;
-            margin-top: 3rem;
-            padding-bottom: 5rem;
+        .live-badge.streaming {
+            color: var(--blue);
+            background: var(--blue-soft);
+            border-color: var(--blue-border);
         }
 
-        h2 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            color: var(--text-secondary);
-        }
-
-        .ticket-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .ticket-card {
-            background: var(--glass-bg);
-            border: 1px solid rgba(239, 68, 68, 0.2);
-            border-left: 4px solid var(--red);
-            border-radius: 12px;
-            padding: 1.5rem;
-            backdrop-filter: blur(10px);
-            position: relative;
-            overflow: hidden;
-            animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        @keyframes slideIn {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Pulsing indicator for live updates */
-        .live-indicator {
-            position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            width: 10px;
-            height: 10px;
-            background-color: var(--red);
+        .live-dot {
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            box-shadow: 0 0 10px var(--red);
+            background: currentColor;
             animation: pulse 2s infinite;
         }
 
         @keyframes pulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
         }
 
-        .ticket-header {
-            font-size: 1.2rem;
-            font-weight: 800;
-            margin-bottom: 0.5rem;
-            color: white;
-        }
-
-        .ticket-meta {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-        }
-
-        .rul-box {
-            display: inline-block;
-            background: rgba(239, 68, 68, 0.1);
-            color: var(--red);
-            padding: 0.4rem 0.8rem;
-            border-radius: 6px;
-            font-weight: 800;
-            font-size: 1.1rem;
-            margin-bottom: 1rem;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-        }
-
-        .ticket-action {
-            font-size: 0.95rem;
-            line-height: 1.5;
-            color: #cbd5e1;
-            background: rgba(0,0,0,0.2);
-            padding: 1rem;
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.9rem;
             border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            transition: all 0.15s ease;
         }
+
+        .btn:hover { background: var(--bg-subtle); }
+
+        .btn-primary {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-hover);
+            border-color: var(--blue-hover);
+        }
+
+        .btn-danger {
+            color: var(--red);
+            border-color: var(--red-border);
+            background: var(--bg-card);
+        }
+
+        .btn-danger:hover {
+            background: var(--red-soft);
+            border-color: var(--red);
+        }
+
+        .btn-sm {
+            padding: 0.32rem 0.65rem;
+            font-size: 0.76rem;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 1.25rem 1.5rem 2.5rem;
+        }
+
+        /* Demo Control Bar */
+        .demo-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .demo-bar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .demo-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .demo-settings {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+        }
+
+        .control-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        select, input[type="range"] {
+            font-family: inherit;
+            font-size: 0.83rem;
+        }
+
+        select {
+            padding: 0.38rem 0.6rem;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .threshold-pill {
+            font-weight: 700;
+            color: var(--blue);
+            background: var(--blue-soft);
+            border: 1px solid var(--blue-border);
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            min-width: 72px;
+            text-align: center;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--blue);
+            transition: width 0.3s ease;
+        }
+
+        /* Summary KPIs */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.1rem 1.2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0.3rem 0 0.2rem;
+            color: var(--text-primary);
+        }
+
+        .stat-value.ok { color: var(--green); }
+        .stat-value.alert { color: var(--red); }
+        .stat-value.info { color: var(--blue); }
+
+        .stat-hint {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .risk-bar {
+            display: flex;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: var(--bg-subtle);
+            margin: 0.6rem 0 0.5rem;
+        }
+
+        .risk-seg-critical { background: #dc2626; }
+        .risk-seg-high { background: #f59e0b; }
+        .risk-seg-warn { background: #3b82f6; }
+
+        .risk-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            gap: 0.5rem;
+        }
+
+        /* Main Layout */
+        .layout {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        .sidebar-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 0.95rem 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 700;
+        }
+
+        .panel-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .danger-list {
+            max-height: 44vh;
+            overflow-y: auto;
+        }
+
+        .danger-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .danger-item:last-child { border-bottom: none; }
+        .danger-item:hover { background: var(--bg-subtle); }
+        .danger-item.selected { background: var(--blue-soft); }
+
+        .unit-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .unit-cycle {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .rul-pill {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .rul-pill.critical {
+            color: var(--red);
+            background: var(--red-soft);
+            border: 1px solid var(--red-border);
+        }
+
+        .rul-pill.warning {
+            color: var(--amber);
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-border);
+        }
+
+        .activity-list {
+            padding: 0.75rem 1.1rem;
+            max-height: 24vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .activity-item {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            padding-left: 0.6rem;
+            border-left: 2px solid var(--border-color);
+        }
+
+        .activity-item.alert { border-left-color: var(--red); color: var(--text-primary); }
+        .activity-item.success { border-left-color: var(--green); }
+        .activity-time { color: var(--text-muted); font-weight: 600; margin-right: 0.35rem; }
+
+        /* Work Order Toolbar & Tabs */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tabs {
+            display: inline-flex;
+            background: var(--bg-subtle);
+            padding: 0.2rem;
+            border-radius: 8px;
+            gap: 0.2rem;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.32rem 0.65rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-input {
+            padding: 0.4rem 0.7rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.83rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--bg-page);
+            width: 150px;
+        }
+
+        .search-input:focus {
+            outline: 2px solid rgba(37, 99, 235, 0.2);
+            border-color: var(--blue);
+            background: var(--bg-card);
+        }
+
+        .ticket-grid {
+            padding: 1.2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .ticket-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--red);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            transition: box-shadow 0.15s ease;
+        }
+
+        .ticket-card.status-ACKNOWLEDGED { border-left-color: var(--amber); }
+        .ticket-card.status-RESOLVED { border-left-color: var(--green); opacity: 0.82; }
+        .ticket-card:hover { box-shadow: var(--shadow-md); }
+
+        .ticket-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .ticket-unit { font-size: 1rem; font-weight: 700; }
+        .ticket-id { font-size: 0.74rem; color: var(--text-muted); }
+
+        .status-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .status-tag.OPEN {
+            color: var(--red);
+            background: var(--red-soft);
+            border-color: var(--red-border);
+        }
+
+        .status-tag.ACKNOWLEDGED {
+            color: var(--amber);
+            background: var(--amber-soft);
+            border-color: var(--amber-border);
+        }
+
+        .status-tag.RESOLVED {
+            color: var(--green);
+            background: var(--green-soft);
+            border-color: var(--green-border);
+        }
+
+        .ticket-metrics {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.7rem;
+            background: var(--bg-subtle);
+            border-radius: 8px;
+            font-size: 0.84rem;
+        }
+
+        .metric-rul { font-weight: 700; color: var(--red); }
+        .metric-cycle { color: var(--text-secondary); font-size: 0.78rem; }
+        .ticket-action { font-size: 0.83rem; color: var(--text-secondary); }
+
+        .ticket-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: auto;
+            padding-top: 0.4rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .ticket-time { font-size: 0.73rem; color: var(--text-muted); }
 
         .empty-state {
-            grid-column: 1 / -1;
+            padding: 2.25rem 1.2rem;
             text-align: center;
-            padding: 4rem;
-            background: var(--glass-bg);
-            border-radius: 12px;
-            border: 1px dashed var(--glass-border);
-            color: var(--text-secondary);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            grid-column: 1 / -1;
         }
     </style>
 </head>
 <body>
 
-    <header style="display: flex; justify-content: center; align-items: center; position: relative;">
-        <div>
-            <h1>Autonomous Fleet Health</h1>
-            <div style="color: var(--text-secondary); margin-top: 0.5rem; font-weight: 300;">Real-Time Predictive Maintenance Dashboard</div>
+    <header>
+        <div class="header-inner">
+            <div>
+                <div class="brand-row">
+                    <h1>Autonomous Fleet Health</h1>
+                    <span class="live-badge" id="header-live-badge">
+                        <span class="live-dot"></span>
+                        <span id="header-live-text">Live</span>
+                    </span>
+                </div>
+                <div class="subtitle">Real-time turbofan RUL monitoring &amp; autonomous maintenance dispatch</div>
+            </div>
+            <div class="header-actions">
+                <a class="btn" href="/api/tickets/export" download="fleet_work_orders.csv">Export CSV</a>
+                <button class="btn btn-danger" onclick="clearTickets()">Reset Demo</button>
+            </div>
         </div>
-        <button onclick="clearTickets()" style="position: absolute; right: 2rem; background: rgba(239, 68, 68, 0.1); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: bold; cursor: pointer; transition: all 0.2s;">
-            Clear All Tickets (Reset Demo)
-        </button>
     </header>
 
-    <div class="stats-container">
-        <div class="stat-card">
-            <div class="stat-label">System Status</div>
-            <div class="stat-value cyan">ONLINE</div>
-            <div style="color: var(--text-secondary); font-size: 0.9rem;">PySpark Agent Active</div>
-        </div>
-        <div class="stat-card danger">
-            <div class="stat-label">Total Critical Work Orders</div>
-            <div class="stat-value red" id="total-tickets">0</div>
-            <div style="color: var(--text-secondary); font-size: 0.9rem;">Auto-generated pending tickets</div>
-        </div>
+    <div class="container">
+        <!-- Interactive Demo Controls -->
+        <section class="demo-bar" aria-label="Interactive Demo Controls">
+            <div class="demo-bar-top">
+                <div class="demo-controls">
+                    <button id="demo-toggle-btn" class="btn btn-primary" onclick="toggleDemo()">▶ Start Demo</button>
+                    <button class="btn" onclick="stepDemo()">⏭ Step Batch</button>
+                    <button class="btn" onclick="stopDemo()">⏹ Pause</button>
+                </div>
+
+                <div class="demo-settings">
+                    <label class="control-group">
+                        Dataset
+                        <select id="demo-dataset">
+                            <option value="test_FD001.txt">NASA FD001 (100 engines)</option>
+                            <option value="test_FD002.txt">NASA FD002 (259 engines)</option>
+                        </select>
+                    </label>
+
+                    <label class="control-group">
+                        Speed
+                        <select id="demo-speed">
+                            <option value="2.0">Slow (2s)</option>
+                            <option value="1.0" selected>Normal (1s)</option>
+                            <option value="0.3">Fast (0.3s)</option>
+                        </select>
+                    </label>
+
+                    <label class="control-group">
+                        Alert Threshold
+                        <input type="range" id="demo-threshold" min="30" max="100" step="5" value="60" oninput="updateThresholdLabel()" />
+                        <span id="threshold-value" class="threshold-pill">RUL &lt; 60</span>
+                    </label>
+
+                    <span id="demo-progress-text" style="font-weight: 600; color: var(--text-primary);">Ready</span>
+                </div>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="demo-progress-bar"></div>
+            </div>
+        </section>
+
+        <!-- KPI Summary Row -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">System Status</div>
+                <div class="stat-value ok" id="system-status-val">Online</div>
+                <div class="stat-hint" id="system-status-hint">XGBoost RUL model ready</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Open Work Orders</div>
+                <div class="stat-value alert" id="open-tickets">0</div>
+                <div class="stat-hint" id="tickets-breakdown">0 acknowledged · 0 resolved</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Most Urgent Engine</div>
+                <div class="stat-value info" id="urgent-unit">—</div>
+                <div class="stat-hint" id="urgent-rul">No active alerts</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Severity Breakdown</div>
+                <div class="risk-bar" id="risk-bar">
+                    <div class="risk-seg-critical" id="seg-crit" style="width: 0%"></div>
+                    <div class="risk-seg-high" id="seg-high" style="width: 0%"></div>
+                    <div class="risk-seg-warn" id="seg-warn" style="width: 0%"></div>
+                </div>
+                <div class="risk-legend" id="risk-legend">
+                    <span>Crit (&lt;30): 0</span>
+                    <span>High (30–45): 0</span>
+                    <span>Warn (45+): 0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Two-Column Workspace -->
+        <main class="layout">
+            <div class="sidebar-stack">
+                <aside class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Priority Ranking</h2>
+                            <div class="panel-subtitle">Click an engine to filter orders</div>
+                        </div>
+                    </div>
+                    <div class="danger-list" id="danger-list">
+                        <div class="empty-state">No engines at risk.</div>
+                    </div>
+                </aside>
+
+                <aside class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Agent Activity</h2>
+                            <div class="panel-subtitle">Latest demo &amp; alert events</div>
+                        </div>
+                    </div>
+                    <div class="activity-list" id="activity-list">
+                        <div class="activity-item">Click <strong>Start Demo</strong> or <strong>Step Batch</strong> to stream engines.</div>
+                    </div>
+                </aside>
+            </div>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Maintenance Work Orders</h2>
+                        <div class="panel-subtitle" id="orders-subtitle">Showing 0 orders</div>
+                    </div>
+                    <div class="toolbar">
+                        <div class="tabs" role="tablist">
+                            <button class="tab-btn active" onclick="setStatusTab('ALL', this)">All</button>
+                            <button class="tab-btn" onclick="setStatusTab('OPEN', this)">Open</button>
+                            <button class="tab-btn" onclick="setStatusTab('ACKNOWLEDGED', this)">Ack</button>
+                            <button class="tab-btn" onclick="setStatusTab('RESOLVED', this)">Resolved</button>
+                        </div>
+                        <input
+                            type="text"
+                            id="unit-search"
+                            class="search-input"
+                            placeholder="Filter Unit ID..."
+                            aria-label="Filter by Unit ID"
+                        />
+                        <button id="clear-filter-btn" class="btn btn-sm" style="display: none;" onclick="clearFilter()">Show all</button>
+                    </div>
+                </div>
+                <div class="ticket-grid" id="ticket-grid">
+                    <div class="empty-state">No work orders yet. Click <strong>Start Demo</strong> above to run live inference!</div>
+                </div>
+            </section>
+        </main>
     </div>
 
-    <main>
-        <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
-            <!-- Danger List Sidebar -->
-            <div style="flex: 1; min-width: 250px; max-width: 300px;">
-                <h2 style="color: var(--red); display: flex; align-items: center; gap: 10px;">
-                    <div class="live-indicator" style="position: static;"></div> Danger List
-                </h2>
-                <div id="danger-list" style="background: var(--glass-bg); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1rem; max-height: 80vh; overflow-y: auto;">
-                    <div class="empty-state" style="padding: 1rem;">No engines in danger.</div>
-                </div>
-            </div>
-            
-            <!-- Main Grid -->
-            <div style="flex: 3; min-width: 350px;">
-                <h2>Latest Work Orders (LIFO)</h2>
-                <div class="ticket-grid" id="ticket-grid">
-                    <div class="empty-state">Waiting for PySpark agent to generate work orders...</div>
-                </div>
-            </div>
-        </div>
-    </main>
-
     <script>
-        // Fetch tickets from the FastAPI backend
-        async function fetchTickets() {
-            try {
-                const response = await fetch('/api/tickets');
-                const data = await response.json();
-                
-                document.getElementById('total-tickets').innerText = data.total_count;
-                
-                const grid = document.getElementById('ticket-grid');
-                const dangerList = document.getElementById('danger-list');
-                
-                if (data.total_count === 0) {
-                    grid.innerHTML = '<div class="empty-state">No critical failures detected. All systems nominal.</div>';
-                    dangerList.innerHTML = '<div class="empty-state" style="padding: 1rem;">No engines in danger.</div>';
-                    return;
+        let allTickets = [];
+        let lastTicketsJson = "";
+        let lastDemoJson = "";
+        let selectedUnit = null;
+        let statusFilter = "ALL";
+        let demoRunning = false;
+
+        function updateThresholdLabel() {
+            const val = document.getElementById("demo-threshold").value;
+            document.getElementById("threshold-value").innerText = `RUL < ${val}`;
+        }
+
+        function formatTimestamp(ticketId) {
+            const parts = (ticketId || "").split("-");
+            if (parts.length >= 3 && parts[2].length === 15) {
+                const ts = parts[2];
+                return `${ts.substring(0, 4)}-${ts.substring(4, 6)}-${ts.substring(6, 8)} ${ts.substring(9, 11)}:${ts.substring(11, 13)}:${ts.substring(13, 15)}`;
+            }
+            return "Just now";
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text ?? "";
+            return div.innerHTML;
+        }
+
+        function setStatusTab(status, btnEl) {
+            statusFilter = status;
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btnEl.classList.add("active");
+            renderDashboard();
+        }
+
+        function toggleUnitFilter(unitId) {
+            selectedUnit = selectedUnit === unitId ? null : unitId;
+            renderDashboard();
+        }
+
+        function clearFilter() {
+            selectedUnit = null;
+            statusFilter = "ALL";
+            document.getElementById("unit-search").value = "";
+            document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const searchQuery = document.getElementById("unit-search").value.trim();
+            const clearBtn = document.getElementById("clear-filter-btn");
+            clearBtn.style.display = (selectedUnit !== null || searchQuery.length > 0 || statusFilter !== "ALL") ? "inline-flex" : "none";
+
+            const openCount = allTickets.filter(t => (t.status || "OPEN") === "OPEN").length;
+            const ackCount = allTickets.filter(t => t.status === "ACKNOWLEDGED").length;
+            const resCount = allTickets.filter(t => t.status === "RESOLVED").length;
+
+            document.getElementById("open-tickets").innerText = openCount;
+            document.getElementById("tickets-breakdown").innerText = `${ackCount} acknowledged · ${resCount} resolved`;
+
+            // Risk distribution across active (non-resolved) tickets
+            const activeTickets = allTickets.filter(t => t.status !== "RESOLVED");
+            const crit = activeTickets.filter(t => t.predicted_remaining_useful_life < 30).length;
+            const high = activeTickets.filter(t => t.predicted_remaining_useful_life >= 30 && t.predicted_remaining_useful_life < 45).length;
+            const warn = activeTickets.filter(t => t.predicted_remaining_useful_life >= 45).length;
+            const totalActive = activeTickets.length || 1;
+
+            document.getElementById("seg-crit").style.width = `${(crit / totalActive) * 100}%`;
+            document.getElementById("seg-high").style.width = `${(high / totalActive) * 100}%`;
+            document.getElementById("seg-warn").style.width = `${(warn / totalActive) * 100}%`;
+            document.getElementById("risk-legend").innerHTML = `
+                <span>Crit (&lt;30): ${crit}</span>
+                <span>High (30–45): ${high}</span>
+                <span>Warn (45+): ${warn}</span>
+            `;
+
+            const dangerList = document.getElementById("danger-list");
+            const grid = document.getElementById("ticket-grid");
+            const urgentUnitEl = document.getElementById("urgent-unit");
+            const urgentRulEl = document.getElementById("urgent-rul");
+            const ordersSubtitle = document.getElementById("orders-subtitle");
+
+            if (allTickets.length === 0) {
+                urgentUnitEl.innerText = "—";
+                urgentRulEl.innerText = "No active alerts";
+                ordersSubtitle.innerText = "Showing 0 orders";
+                dangerList.innerHTML = '<div class="empty-state">No engines at risk.</div>';
+                grid.innerHTML = '<div class="empty-state">No work orders yet. Click <strong>Start Demo</strong> above to run live inference!</div>';
+                return;
+            }
+
+            const latestByUnit = new Map();
+            for (const ticket of allTickets) {
+                if (!latestByUnit.has(ticket.unit_id)) {
+                    latestByUnit.set(ticket.unit_id, ticket);
                 }
+            }
+            const sortedEngines = Array.from(latestByUnit.values()).sort(
+                (a, b) => a.predicted_remaining_useful_life - b.predicted_remaining_useful_life
+            );
 
-                grid.innerHTML = ''; // Clear grid
-                dangerList.innerHTML = ''; // Clear danger list
+            const urgentPool = sortedEngines.filter(t => t.status !== "RESOLVED");
+            if (urgentPool.length > 0) {
+                urgentUnitEl.innerText = `Unit ${urgentPool[0].unit_id}`;
+                urgentRulEl.innerText = `${urgentPool[0].predicted_remaining_useful_life.toFixed(1)} cycles remaining`;
+            } else {
+                urgentUnitEl.innerText = "All Clear";
+                urgentRulEl.innerText = "All work orders resolved";
+            }
 
-                // 1. Populate Danger List (Unique engines currently under danger)
-                const uniqueEngines = [...new Set(data.tickets.map(t => t.unit_id))];
-                
-                // Map to their latest RUL and sort by RUL ascending (most critical first)
-                const dangerEngines = uniqueEngines.map(unit => {
-                    return data.tickets.find(t => t.unit_id === unit);
-                }).sort((a, b) => a.predicted_remaining_useful_life - b.predicted_remaining_useful_life);
-
-                dangerEngines.forEach(ticket => {
-                    dangerList.innerHTML += `
-                        <div style="padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
-                            <strong>Unit ${ticket.unit_id}</strong>
-                            <span style="color: var(--red); font-weight: bold; background: rgba(239,68,68,0.1); padding: 0.2rem 0.5rem; border-radius: 4px;">RUL: ${ticket.predicted_remaining_useful_life.toFixed(1)}</span>
+            dangerList.innerHTML = sortedEngines.map(ticket => {
+                const rul = ticket.predicted_remaining_useful_life;
+                const pillClass = rul < 40 ? "critical" : "warning";
+                const isSelected = selectedUnit === ticket.unit_id ? "selected" : "";
+                return `
+                    <button class="danger-item ${isSelected}" onclick="toggleUnitFilter(${ticket.unit_id})">
+                        <div>
+                            <div class="unit-name">Engine Unit ${ticket.unit_id}</div>
+                            <div class="unit-cycle">Cycle ${ticket.failure_detected_at_cycle} · ${escapeHtml(ticket.status || "OPEN")}</div>
                         </div>
-                    `;
-                });
+                        <span class="rul-pill ${pillClass}">${rul.toFixed(1)} cyc</span>
+                    </button>
+                `;
+            }).join("");
 
-                // 2. Populate Main LIFO Grid
-                data.tickets.forEach((ticket, index) => {
-                    const card = document.createElement('div');
-                    card.className = 'ticket-card';
-                    // Stagger the animation slightly for each card
-                    card.style.animationDelay = `${index * 0.1}s`;
-                    
-                    card.innerHTML = `
-                        <div class="live-indicator"></div>
-                        <div class="ticket-header">Engine Unit ${ticket.unit_id}</div>
-                        <div class="ticket-meta">Ticket ID: ${ticket.ticket_id}</div>
-                        <div class="rul-box">RUL: ${ticket.predicted_remaining_useful_life.toFixed(1)} cycles</div>
-                        <div class="ticket-action">
-                            <strong>Action:</strong> ${ticket.action_required}<br>
-                            <span style="color: #64748b; font-size: 0.8rem; margin-top: 0.5rem; display: block;">Failure detected at cycle ${ticket.failure_detected_at_cycle}</span>
+            const filteredTickets = allTickets.filter(ticket => {
+                const tStatus = ticket.status || "OPEN";
+                if (statusFilter !== "ALL" && tStatus !== statusFilter) return false;
+                if (selectedUnit !== null && ticket.unit_id !== selectedUnit) return false;
+                if (searchQuery && !String(ticket.unit_id).includes(searchQuery)) return false;
+                return true;
+            });
+
+            ordersSubtitle.innerText = `Showing ${filteredTickets.length} of ${allTickets.length} orders`;
+
+            if (filteredTickets.length === 0) {
+                grid.innerHTML = '<div class="empty-state">No work orders match the active filters.</div>';
+                return;
+            }
+
+            grid.innerHTML = filteredTickets.map(ticket => {
+                const tStatus = ticket.status || "OPEN";
+                const idEsc = escapeHtml(ticket.ticket_id);
+                return `
+                    <article class="ticket-card status-${escapeHtml(tStatus)}">
+                        <div class="ticket-top">
+                            <div>
+                                <div class="ticket-unit">Engine Unit ${escapeHtml(ticket.unit_id)}</div>
+                                <div class="ticket-id">${idEsc}</div>
+                            </div>
+                            <span class="status-tag ${escapeHtml(tStatus)}">${escapeHtml(tStatus)}</span>
                         </div>
-                    `;
-                    grid.appendChild(card);
-                });
+                        <div class="ticket-metrics">
+                            <span class="metric-rul">${ticket.predicted_remaining_useful_life.toFixed(1)} cycles left</span>
+                            <span class="metric-cycle">At cycle ${escapeHtml(ticket.failure_detected_at_cycle)}</span>
+                        </div>
+                        <div class="ticket-action">${escapeHtml(ticket.action_required)}</div>
+                        <div class="ticket-footer">
+                            <span class="ticket-time">${formatTimestamp(ticket.ticket_id)}</span>
+                            <div style="display:flex; gap:0.35rem;">
+                                ${tStatus === "OPEN" ? `<button class="btn btn-sm" onclick="updateTicketStatus('${idEsc}', 'ACKNOWLEDGED')">Acknowledge</button>` : ""}
+                                ${tStatus !== "RESOLVED" ? `<button class="btn btn-sm" onclick="updateTicketStatus('${idEsc}', 'RESOLVED')">Resolve</button>` : ""}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
 
-            } catch (error) {
-                console.error("Error fetching tickets:", error);
+        function renderDemoStatus(demo) {
+            demoRunning = Boolean(demo.running);
+            const toggleBtn = document.getElementById("demo-toggle-btn");
+            const badge = document.getElementById("header-live-badge");
+            const liveText = document.getElementById("header-live-text");
+            const sysStatus = document.getElementById("system-status-val");
+            const sysHint = document.getElementById("system-status-hint");
+            const progText = document.getElementById("demo-progress-text");
+            const progBar = document.getElementById("demo-progress-bar");
+
+            if (demoRunning) {
+                toggleBtn.innerText = "⏸ Pause Demo";
+                badge.classList.add("streaming");
+                liveText.innerText = "Demo Streaming";
+                sysStatus.innerText = "Streaming";
+                sysStatus.className = "stat-value info";
+                sysHint.innerText = `Scoring ${demo.dataset} in real time`;
+            } else {
+                toggleBtn.innerText = demo.processed_units > 0 && demo.processed_units < demo.total_units ? "▶ Resume Demo" : "▶ Start Demo";
+                badge.classList.remove("streaming");
+                liveText.innerText = "Live";
+                sysStatus.innerText = "Online";
+                sysStatus.className = "stat-value ok";
+                sysHint.innerText = "XGBoost RUL model ready";
+            }
+
+            if (demo.total_units > 0) {
+                const pct = Math.round((demo.processed_units / demo.total_units) * 100);
+                progText.innerText = `${demo.processed_units} / ${demo.total_units} engines (${pct}%)`;
+                progBar.style.width = `${pct}%`;
+            } else {
+                progText.innerText = "Ready";
+                progBar.style.width = "0%";
+            }
+
+            const activityEl = document.getElementById("activity-list");
+            if (demo.events && demo.events.length > 0) {
+                activityEl.innerHTML = demo.events.slice(0, 8).map(ev => `
+                    <div class="activity-item ${escapeHtml(ev.level)}">
+                        <span class="activity-time">${escapeHtml(ev.time)}</span>${escapeHtml(ev.message)}
+                    </div>
+                `).join("");
+            } else {
+                activityEl.innerHTML = '<div class="activity-item">Click <strong>Start Demo</strong> or <strong>Step Batch</strong> to stream engines.</div>';
             }
         }
 
-        // Fetch immediately, then poll every 2 seconds for live updates
-        fetchTickets();
-        setInterval(fetchTickets, 2000);
+        function getDemoPayload() {
+            return {
+                dataset: document.getElementById("demo-dataset").value,
+                delay_seconds: parseFloat(document.getElementById("demo-speed").value),
+                rul_threshold: parseFloat(document.getElementById("demo-threshold").value),
+                batch_units: 3
+            };
+        }
 
-        // Function to clear tickets and reset the demo
+        async function toggleDemo() {
+            if (demoRunning) {
+                await stopDemo();
+            } else {
+                const res = await fetch("/api/demo/start", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(getDemoPayload())
+                });
+                const demo = await res.json();
+                renderDemoStatus(demo);
+                await fetchAll();
+            }
+        }
+
+        async function stopDemo() {
+            const res = await fetch("/api/demo/stop", { method: "POST" });
+            const demo = await res.json();
+            renderDemoStatus(demo);
+        }
+
+        async function stepDemo() {
+            const res = await fetch("/api/demo/step", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(getDemoPayload())
+            });
+            const demo = await res.json();
+            renderDemoStatus(demo);
+            await fetchAll();
+        }
+
+        async function updateTicketStatus(ticketId, newStatus) {
+            await fetch(`/api/tickets/${encodeURIComponent(ticketId)}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: newStatus })
+            });
+            lastTicketsJson = "";
+            await fetchAll();
+        }
+
         async function clearTickets() {
-            if(confirm("Are you sure you want to delete all tickets and reset the dashboard to 0?")) {
-                try {
-                    await fetch('/api/clear', { method: 'DELETE' });
-                    // Instantly refresh the UI
-                    fetchTickets();
-                } catch(error) {
-                    console.error("Error clearing tickets:", error);
+            if (!confirm("Reset the demo and delete all work orders?")) return;
+            await fetch("/api/clear", { method: "DELETE" });
+            selectedUnit = null;
+            lastTicketsJson = "";
+            lastDemoJson = "";
+            await fetchAll();
+        }
+
+        async function fetchAll() {
+            try {
+                const [tRes, dRes] = await Promise.all([
+                    fetch("/api/tickets"),
+                    fetch("/api/demo/status")
+                ]);
+                const tData = await tRes.json();
+                const dData = await dRes.json();
+
+                const tStr = JSON.stringify(tData);
+                if (tStr !== lastTicketsJson) {
+                    lastTicketsJson = tStr;
+                    allTickets = tData.tickets || [];
+                    renderDashboard();
                 }
+
+                const dStr = JSON.stringify(dData);
+                if (dStr !== lastDemoJson) {
+                    lastDemoJson = dStr;
+                    renderDemoStatus(dData);
+                }
+            } catch (error) {
+                console.error("Dashboard refresh error:", error);
             }
         }
+
+        document.getElementById("unit-search").addEventListener("input", renderDashboard);
+
+        fetchAll();
+        setInterval(fetchAll, 1500);
     </script>
 </body>
 </html>

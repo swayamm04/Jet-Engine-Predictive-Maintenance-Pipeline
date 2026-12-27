@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+Data/delta/
+Data/work_orders/*.json
+Data/raw/streaming_input/

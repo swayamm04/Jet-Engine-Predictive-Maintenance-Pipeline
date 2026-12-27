@@ -1,0 +1,14 @@
+pyspark==3.5.0
+delta-spark==3.1.0
+xgboost==3.4.1
+kafka-python==3.0.11
+fastapi==0.141.1
+uvicorn==0.53.0
+optuna==5.0.0
+scikit-learn==1.9.1
+pandas==3.0.5
+numpy==2.5.3
+pyarrow==25.0.1
+matplotlib==3.11.1
+nbformat==5.11.1
+ipykernel==7.3.0
